@@ -1,7 +1,7 @@
 # Katto — 60-second quickstart
 
 Turn a long video into captioned 9:16 short clips from your assistant, your terminal, or
-your code. **One quota** (Creator: 25 videos/mo, ≤90 min each · Free: 2/mo), shared across
+your code. **One quota** (Creator: 25 videos/mo, ≤10 h each, 1 video per 2 h · Free: 1/mo, first 30 min clipped), shared across
 all three. Create a key at https://katto.tech/dashboard/api-keys (keys can be read-only).
 
 ## MCP — in Claude, Cursor, ChatGPT

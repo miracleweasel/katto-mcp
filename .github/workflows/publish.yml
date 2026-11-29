@@ -22,7 +22,12 @@ name: Publish (npm with provenance + MCP Registry)
 on:
   release:
     types: [published]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      registry_only:
+        description: "Skip npm (version already published) and only (re)publish server.json to the MCP Registry"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,6 +38,7 @@ concurrency:
 
 jobs:
   npm:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.registry_only) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -87,6 +93,8 @@ jobs:
 
   mcp-registry:
     needs: npm # the registry validates that the npm version (with mcpName) exists
+    # Also runs when npm was skipped on purpose (registry_only), never after an npm failure.
+    if: ${{ always() && (needs.npm.result == 'success' || needs.npm.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -105,14 +113,30 @@ jobs:
       - name: Authenticate (GitHub OIDC)
         run: mcp-publisher login github-oidc
 
+      - name: Wait until the version is visible on npm
+        # 05/11 (v0.6.2): the registry checked npm 20 s after the publish, got a 404 and
+        # the release never reached the registry. Poll npm first (up to ~5 min).
+        run: |
+          V=$(node -p "require('./package.json').version")
+          for i in $(seq 1 20); do
+            if npm view "katto-mcp@$V" version >/dev/null 2>&1; then echo "katto-mcp@$V visible on npm"; exit 0; fi
+            echo "katto-mcp@$V not visible yet ($i/20)"; sleep 15
+          done
+          echo "::error::katto-mcp@$V never appeared on npm"; exit 1
+
       - name: Publish server.json
         run: |
           set +e
-          OUT=$(mcp-publisher publish 2>&1); CODE=$?
-          echo "$OUT"
-          if [ $CODE -eq 0 ]; then exit 0; fi
-          if echo "$OUT" | grep -qi "duplicate version"; then
-            echo "::notice::Version already live in the registry - nothing to publish."
-            exit 0
-          fi
-          exit $CODE
+          for i in 1 2 3 4 5; do
+            OUT=$(mcp-publisher publish 2>&1); CODE=$?
+            echo "$OUT"
+            if [ $CODE -eq 0 ]; then exit 0; fi
+            if echo "$OUT" | grep -qi "duplicate version"; then
+              echo "::notice::Version already live in the registry - nothing to publish."
+              exit 0
+            fi
+            # The registry's own npm lookup can lag behind npm view: retry on 404 only.
+            if echo "$OUT" | grep -qi "was not found"; then echo "registry does not see it yet ($i/5)"; sleep 30; continue; fi
+            exit $CODE
+          done
+          exit 1
