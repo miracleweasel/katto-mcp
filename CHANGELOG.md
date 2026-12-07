@@ -5,6 +5,27 @@ All notable changes to `katto-mcp` are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-07
+### Security
+- `katto_get_webhook_secret` no longer returns the webhook signing secret. A
+  credential has no place in an AI conversation, where it ends up in the chat
+  history. The tool now returns the signature headers, the HMAC scheme and where
+  the account owner finds the secret: Dashboard > API on katto.tech, or
+  `GET /api/v1/webhook` with the API key, called from their own server. It makes
+  no API call any more. Same name and annotations family, so no client breaks.
+- `webhook_url` (on `katto_create_clip_job`) now says the same.
+- Hosted server: the ChatGPT (`/chatgpt`) and Claude directory (`/directory`)
+  endpoints do not expose `katto_get_webhook_secret` at all.
+### Changed
+- `katto_get_job`: the description now tells the agent to read the new
+  `agent_hint` field (plain-language state, measured typical duration of the
+  step, "keep polling, do not cancel or resubmit") and that a job can stay
+  several minutes on the same step or percentage while it is still advancing
+  (clips render in parallel). `progress` also carries `stage`, `clips_done` /
+  `clips_total` while rendering and `updated_at`.
+- `katto_cancel_job`: only when the user asks; call it once per job.
+- Server instructions: same guidance. Same 29 tools, no input schema changes.
+
 ## [0.6.2] - 2026-11-05
 ### Changed
 - README: ChatGPT setup now follows OpenAI's current flow (chatgpt.com/plugins,
