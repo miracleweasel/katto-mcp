@@ -109,7 +109,7 @@ Account and reference:
 - **`katto_get_usage()`** your plan and remaining monthly video quota.
 - **`katto_get_account()`** the connected account, this key's scopes, and quota.
 - **`katto_get_brand_kit()`** your saved brand kits (colors, caption font, layout, watermark).
-- **`katto_get_webhook_secret()`** your webhook signing secret and how to verify signed callbacks (returns a secret — treat it like a credential).
+- **`katto_get_webhook_secret()`** how to verify signed callbacks and where to find your signing secret (Dashboard > API, or `GET /api/v1/webhook` from your server). The secret itself is never returned through MCP, so it never lands in a chat.
 - **`katto_list_sources()`** the link sources Katto can clip from, with an example url each.
 - **`katto_list_clip_lengths()`** the valid target clip-length buckets.
 - **`katto_list_caption_styles()`** the caption-style presets you can pass as `caption_style` when creating a job or re-rendering a clip.
@@ -129,7 +129,7 @@ Full docs: **[katto.tech/docs/api](https://katto.tech/docs/api)**
 
 - **Hosted auth is OAuth 2.1** — the API key is never written to your disk, and you can revoke a connected client anytime from your Katto account settings.
 - **Local auth uses a scoped `sk_live_` key** you create yourself; keys can be read-only, and the npx server only sends it to `KATTO_API_URL` (default `katto.tech`) over HTTPS.
-- `katto_get_webhook_secret` returns a signing secret — handle it like any credential; it is only needed to verify inbound webhook signatures.
+- `katto_get_webhook_secret` never returns the signing secret (since 0.6.4): a credential has no place in an AI conversation. Your server reads it from the REST API or you copy it from the dashboard.
 
 ## Also listed on
 
