@@ -53,8 +53,9 @@ Local files: `katto_upload_video` → PUT the file → `katto_create_clip_job({ 
 - `katto_get_transcript` (timestamped), `katto_get_brand_kit`, `katto_get_webhook_secret` (treat as a credential).
 
 ## Rules of the road
-- **One quota**, shared with the app and the API: Free = 1 video/month (only the first 30 min
-  clipped), Solo = 10, Creator = 25 (both ≤10 h each, every 2 h counts as 1 video). Re-renders are free; dubbing is Creator only.
+- **One quota**, shared with the app and the API: Free = 1 welcome video (only the first 30 min
+  clipped), Solo = 10 videos with 50 h included, Creator = 25 with 125 h included: a video or live of up to 10 h
+  counts as 1 within the included hours; beyond them, every 2 h started counts as 1. Re-renders are free; dubbing is Creator only.
 - If a call fails on quota, tell the user and give them the upgrade link included in the error.
 - Captions: **99 languages** (word-timed in 41, sentence-level in the rest). Dubbing: **105**.
 - **Don't invent timings.** The only measured figure is ~5 minutes for 8 clips on a 20-minute video;
